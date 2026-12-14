@@ -36,7 +36,7 @@ definitions:
         type: string
       password:
         maxLength: 72
-        minLength: 3
+        minLength: 15
         type: string
       username:
         maxLength: 100
@@ -53,25 +53,6 @@ definitions:
         type: string
       title:
         maxLength: 100
-        type: string
-    type: object
-  main.UserWithToken:
-    properties:
-      created_at:
-        type: string
-      email:
-        type: string
-      id:
-        type: integer
-      is_active:
-        type: boolean
-      role:
-        $ref: '#/definitions/store.Role'
-      role_id:
-        type: integer
-      token:
-        type: string
-      username:
         type: string
     type: object
   store.Comment:
@@ -234,7 +215,7 @@ paths:
         "201":
           description: User registered
           schema:
-            $ref: '#/definitions/main.UserWithToken'
+            $ref: '#/definitions/store.User'
         "400":
           description: Bad Request
           schema: {}

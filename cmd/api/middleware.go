@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
-	"net/http"
-	"net"
 	"math"
+	"net"
+	"net/http"
 	"strconv"
 	"strings"
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -38,6 +39,11 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	if len(payload.Password) > 72 {
+		app.badRequestResponse(w, r, errors.New("password must not exceed 72 UTF-8 bytes"))
+		return
+	}
+
 	user, _, err := app.services.Auth.RegisterUser(r.Context(), payload.Username, payload.Email, payload.Password)
 	if err != nil {
 		switch err {
@@ -48,8 +54,6 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		}
 		return
 	}
-
-	
 
 	if err := app.jsonResponse(w, http.StatusCreated, user); err != nil {
 		app.internalServerError(w, r, err)
