@@ -19,7 +19,9 @@ function App() {
     try {
       const payload = JSON.parse(atob(at.split(".")[1]));
       currentUserId = payload.sub;
-    } catch (e) {}
+    } catch {
+      currentUserId = -1;
+    }
   }
 
   const redirect = useNavigate();

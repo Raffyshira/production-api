@@ -3,6 +3,7 @@ package main
 import (
 	"expvar"
 	"runtime"
+	"strings"
 	"time"
 
 	_ "github.com/lib/pq"
@@ -85,6 +86,11 @@ func main() {
 
 	// logger
 	logger := zap.Must(zap.NewProduction()).Sugar()
+	if cfg.env == "production" {
+		if len(strings.TrimSpace(cfg.auth.token.secret)) < 32 || cfg.auth.basic.user == "" || cfg.auth.basic.pass == "admin" || len(cfg.auth.basic.pass) < 16 || env.GetString("DB_ADDR", "") == "" {
+			logger.Fatal("production requires explicit database configuration and strong authentication secrets")
+		}
+	}
 	defer logger.Sync()
 
 	db, err := db.New(

@@ -35,7 +35,7 @@ A minimalist, modern social media platform for nerdy people. Built with **Go** o
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Go 1.20+
+- Go 1.26.5+
 - Node.js & npm
 - PostgreSQL
 - Redis
@@ -44,14 +44,14 @@ A minimalist, modern social media platform for nerdy people. Built with **Go** o
 ### Backend Setup
 
 1. Configure your environment variables in `.envrc` or export them.
-2. Ensure PostgreSQL and Redis are running.
+2. Ensure PostgreSQL and Redis are running. For Docker Compose, set `POSTGRES_PASSWORD` in your environment or ignored `.env` file before starting services. Match `DB_ADDR` to your database credentials. Existing database volumes require a separate password rotation.
 3. Install dependencies and run the server (with `air` for hot-reload if configured):
    ```bash
    make run
    # OR
    go run cmd/api/*.go
    ```
-4. API Documentation will be available at: `http://localhost:8080/swagger/index.html`
+4. API Documentation will be available at: `http://localhost:8080/v1/swagger/index.html`
 
 ### Frontend Setup
 

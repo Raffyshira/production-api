@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
@@ -11,12 +12,7 @@ import (
 type RegisterUserPayload struct {
 	Username string `json:"username" validate:"required,max=100"`
 	Email    string `json:"email" validate:"required,email,max=255"`
-	Password string `json:"password" validate:"required,min=3,max=72"`
-}
-
-type UserWithToken struct {
-	*store.User
-	Token string `json:"token"`
+	Password string `json:"password" validate:"required,min=15,max=72"`
 }
 
 // registerUserHandler godoc
@@ -27,7 +23,7 @@ type UserWithToken struct {
 //	@Accept			json
 //	@Produce		json
 //	@Param			payload	body		RegisterUserPayload	true	"User credentials"
-//	@Success		201		{object}	UserWithToken		"User registered"
+//	@Success		201		{object}	store.User		"User registered"
 //	@Failure		400		{object}	error
 //	@Failure		500		{object}	error
 //	@Router			/authentication/user [post]
@@ -43,7 +39,12 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	user, plainToken, err := app.services.Auth.RegisterUser(r.Context(), payload.Username, payload.Email, payload.Password)
+	if len(payload.Password) > 72 {
+		app.badRequestResponse(w, r, errors.New("password must not exceed 72 UTF-8 bytes"))
+		return
+	}
+
+	user, _, err := app.services.Auth.RegisterUser(r.Context(), payload.Username, payload.Email, payload.Password)
 	if err != nil {
 		switch err {
 		case store.ErrDuplicateEmail, store.ErrDuplicateUsername:
@@ -54,12 +55,7 @@ func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	userWithToken := UserWithToken{
-		User:  user,
-		Token: plainToken,
-	}
-
-	if err := app.jsonResponse(w, http.StatusCreated, userWithToken); err != nil {
+	if err := app.jsonResponse(w, http.StatusCreated, user); err != nil {
 		app.internalServerError(w, r, err)
 	}
 

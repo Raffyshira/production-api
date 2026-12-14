@@ -124,9 +124,9 @@ export function SignupForm({
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 3 characters"
+                  placeholder="Min. 15 characters"
                   required
-                  minLength={3}
+                  minLength={15}
                 />
               </Field>
 
