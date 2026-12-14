@@ -25,6 +25,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const redirect = useNavigate();
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -32,20 +33,24 @@ export function LoginForm({
 
   const handleLogin = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    setError("");
     try {
       const data = await fetch(`${API_URL}/authentication/token`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
       const out = await data.json();
-      setCookie("at", out.data, { path: "/" });
-
-      console.log(out);
+      if (!data.ok || typeof out.data !== "string") {
+        setError("Invalid email or password.");
+        return;
+      }
+      setCookie("at", out.data, { path: "/", sameSite: "lax", secure: window.location.protocol === "https:" });
 
       redirect("/");
-    } catch (error) {
-      console.log({ error });
+    } catch {
+      setError("Unable to log in. Please try again.");
     }
   };
 
@@ -91,6 +96,7 @@ export function LoginForm({
                 />
               </Field>
               <Field>
+                {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 <Button type="submit">
                   Login
                 </Button>

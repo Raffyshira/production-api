@@ -21,18 +21,16 @@ func NewFixedWindowRateLimiter(limit int, window time.Duration) *FixedWindowRate
 }
 
 func (rl *FixedWindowRateLimiter) Allow(ip string) (bool, time.Duration) {
-	rl.RLock()
+	rl.Lock()
+	defer rl.Unlock()
 	count, exist := rl.clients[ip]
-	rl.RUnlock()
 
 	if !exist || count < rl.limit {
-		rl.Lock()
 		if !exist {
 			go rl.resetCount(ip)
 		}
 
 		rl.clients[ip]++
-		rl.Unlock()
 		return true, 0
 
 	}
