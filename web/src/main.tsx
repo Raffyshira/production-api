@@ -11,6 +11,9 @@ import "./index.css";
 import { SinglePost } from "./SinglePost";
 
 const root = document.getElementById("root");
+if (!root) {
+  throw new Error("Missing React root element");
+}
 
 ReactDOM.createRoot(root).render(
   <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
